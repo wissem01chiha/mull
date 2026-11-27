@@ -3,7 +3,7 @@ load("@available_llvm_versions//:mull_llvm_versions.bzl", "AVAILABLE_LLVM_VERSIO
 load("@bazel_skylib//lib:modules.bzl", "modules")
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 load("@bazel_tools//tools/build_defs/repo:local.bzl", "new_local_repository")
-load("//:bazel/os_detection.bzl", "is_macos", "is_redhat")
+load("//:bazel/os_detection.bzl", "is_macos", "is_redhat", "is_windows")
 
 IRM_BUILD_FILE = """
 load("@rules_cc//cc:defs.bzl", "cc_library")
@@ -134,6 +134,8 @@ def _mull_deps_extension(module_ctx):
                 libdir = "lib"
                 if is_macos(module_ctx):
                     path = "/opt/homebrew/opt/llvm@" + version
+                elif is_windows(module_ctx):
+                    path = "C:/Program Files/LLVM"
                 elif is_redhat(module_ctx):
                     path = "/usr"
                     libdir = "lib64"

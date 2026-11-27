@@ -18,12 +18,19 @@ def is_redhat(repository_ctx):
         return False
     return _os_release_kv(repository_ctx)["ID"] == "rhel"
 
+def is_windows(repository_ctx):
+    return repository_ctx.os.name.find("windows") != -1
+
 def os_name(repository_ctx):
+    if is_windows(repository_ctx):
+        return "windows"
     if is_macos(repository_ctx):
         return "macOS"
     return _os_release_kv(repository_ctx)["ID"]
 
 def os_codename(repository_ctx):
+    if is_windows(repository_ctx):
+        return "Windows"
     if is_macos(repository_ctx):
         return "macOS, don't care"
     if is_redhat(repository_ctx):
@@ -31,12 +38,17 @@ def os_codename(repository_ctx):
     return _os_release_kv(repository_ctx)["VERSION_CODENAME"]
 
 def os_version(repository_ctx):
+    if is_windows(repository_ctx):
+        result = repository_ctx.execute(["ver"])
+        return result.stdout.strip()
     if is_macos(repository_ctx):
         result = repository_ctx.execute(["sw_vers", "--productVersion"])
         return result.stdout.strip()
     return _os_release_kv(repository_ctx)["VERSION_ID"]
 
 def os_dist_extension(repository_ctx):
+    if is_windows(repository_ctx):
+        return "nsis"
     if is_macos(repository_ctx):
         return "zip"
     if is_redhat(repository_ctx):

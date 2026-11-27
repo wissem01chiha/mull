@@ -1,7 +1,7 @@
 # buildifier: disable=module-docstring
 load("@mull_package_info//:mull_package_info.bzl", "OS_NAME", "OS_VERSION")
 load("@supported_llvm_versions//:supported_llvm_versions.bzl", "OS_VERSION_MAPPING")
-load("//:bazel/os_detection.bzl", "is_macos", "is_redhat")
+load("//:bazel/os_detection.bzl", "is_macos", "is_redhat", "is_windows")
 
 def _llvm_path(repository_ctx, version):
     if is_macos(repository_ctx):
@@ -9,12 +9,16 @@ def _llvm_path(repository_ctx, version):
     return "/usr/lib/llvm-" + version
 
 def _is_supported(repository_ctx, version):
+    if is_windows(repository_ctx):
+        return repository_ctx.path("C:/Program Files/LLVM/bin").exists
     if is_redhat(repository_ctx):
         return repository_ctx.path("/usr/bin/llvm-config-%s" % version).exists
     path = _llvm_path(repository_ctx, version)
     return repository_ctx.path(path).exists
 
 def _llvm_config(repository_ctx, version):
+    if is_windows(repository_ctx):
+        return "C:/Program Files/LLVM/bin"
     if is_redhat(repository_ctx):
         return "/usr/bin/llvm-config-%s" % version
     path = _llvm_path(repository_ctx, version)
@@ -25,6 +29,8 @@ def _exact_version(repository_ctx, version):
     return result.stdout.strip()
 
 def _clang_paths(repository_ctx, version):
+    if is_windows(repository_ctx):
+        return "C:/Program Files/LLVM/bin/clang.exe"
     if is_redhat(repository_ctx):
         return ["/usr/bin/clang", "/usr/bin/clang++"]
     path = _llvm_path(repository_ctx, version)
